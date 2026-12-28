@@ -9,17 +9,28 @@ button{font:inherit;border:1px solid #d0dcd1;border-radius:14px;background:white
 article{padding:clamp(18px,3vw,32px);background:white;border-radius:22px;border:1px solid #dae4d8}.tag{font:600 13px/1.65 ui-monospace,monospace;background:#d3fc72;padding:4px 12px;border-radius:6px}h2{font-size:clamp(20px,3vw,27px);line-height:1.4;margin:15px 0 18px}.proof{display:grid;background:#f3f6f1;border-radius:14px;grid-template-columns:1fr 1fr;padding:16px;gap:12px}.proof b{display:block;font-size:18px}h3{font-size:15px;margin:22px 0 10px}#choices{display:grid;gap:8px}#choices button{text-align:left;display:flex;gap:12px;align-items:baseline;padding:11px 14px}#choices span{font:650 14px ui-monospace,monospace}#choices button:disabled{opacity:1;cursor:default}#choices button.yes{background:#e1f6cd;border-color:#77a466}#choices button.no{background:#fff1e8;border-color:#c07356;color:#803f2d}
 #answer{border-left:4px solid #3f8460;padding-left:15px;margin-top:20px}#answer p{margin:4px 0}.next{margin-top:15px;padding:10px 20px;font-weight:600}footer{padding-top:20px}footer button{background:transparent;border:0;text-decoration:underline;font-size:14px}footer small{max-width:70%}#done{color:#1f5936;font-weight:600;margin-top:17px}
 @media(max-width:700px){nav{grid-template-columns:repeat(3,1fr)}nav button{font-size:14px;padding:10px;gap:3px}.proof b{font-size:16px}main{padding:22px 4%}.proof{grid-template-columns:1fr}footer small{max-width:62%}h1{margin-top:26px}}
+.modes{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.modes button{border-radius:40px;background:transparent;padding:8px 18px;font-size:15px}.modes button.active{background:#103b33;color:#fff;border-color:#103b33;font-weight:620}.modes small{margin-left:auto}#run{border:none;background:#d3fc72;font-weight:650;padding:12px 24px;border-radius:30px}#run:hover{background:#b7ea42}#intro{font-size:14px;margin:12px 0 0}#summary{font-size:20px;margin:22px 0 7px;line-height:1.55}#trace{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:13px 0}#trace span{font:500 14px/1.6 ui-monospace,monospace;background:#eff3ee;color:#365b51;border-radius:4px;padding:4px 9px}#trace span:last-child{background:#e0f9a5;color:#103b33}#log{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}#log button{font-size:14px;padding:9px 14px}#log button[aria-pressed=true]{background:#103b33;color:white;border-color:#103b33}#history{margin-top:22px;padding-top:18px;border-top:1px solid #d4dfd7}#history h3{margin:0}#status{font:600 13px/1.5 ui-monospace,monospace;margin:16px 0 4px;color:#457369}#status.warn{color:#994819}.more{font-size:14px;color:#52665e;padding-top:14px}#report p{margin-bottom:10px}#report .proof{margin-top:18px}#takeaway{font-size:15px}#report[hidden],#quiz[hidden],#simulation[hidden]{display:none}@media(max-width:600px){.modes small{margin-left:0;width:100%}.modes button{font-size:14px;padding:8px 15px}#summary{font-size:18px}#trace span{font-size:12px}article{padding:18px}.proof b{font-size:16px}}
 </style></head>
 <body><main>
 <header><b>Agent Desk Lab</b><small id="progress">已完成 0 / 6</small></header>
 <h1>链接失效，文件还在吗？</h1>
-<p>翻开六张模拟工单，读证据，选出你会发给用户的答复。</p>
+<p>选一张工单，看工具怎样定位问题，再试试你会怎么回复。</p>
+<div class="modes"><button id="simMode" class="active" aria-pressed="true">诊断演示</button><button id="quizMode" aria-pressed="false">自己判断</button><small>浏览器模拟 · 无需密钥</small></div>
 <nav id="cases" aria-label="选择案例"></nav>
 <article><div class="line"><span id="seq" class="tag"></span><small>合成数据 · 离线练习</small></div>
 <h2 id="ticket" tabindex="-1"></h2>
-<div class="proof"><div><small id="name1"></small><b id="ev1"></b></div><div><small id="name2"></small><b id="ev2"></b></div></div>
+<section id="simulation">
+<button id="run">运行模拟诊断 →</button>
+<p id="intro">点一下，查看模拟执行步骤、证据和处理建议。</p>
+<div id="report" aria-live="polite" hidden>
+<div id="status"></div><div id="trace"></div>
+<div class="proof"><div><small id="sName1"></small><b id="sEv1"></b></div><div><small id="sName2"></small><b id="sEv2"></b></div></div>
+<h3 id="summary"></h3><p id="takeaway"></p>
+</div>
+<div id="history" hidden><h3>按模拟编号回看</h3><div id="log"></div><div class="more">同一案例复用编号。刷新后记录清空。</div></div></section>
+<section id="quiz" hidden><div class="proof"><div><small id="name1"></small><b id="ev1"></b></div><div><small id="name2"></small><b id="ev2"></b></div></div>
 <h3>你会怎么回复？</h3><div id="choices"></div>
-<div aria-live="polite"><div id="answer" hidden><b id="verdict"></b><p id="reason"></p></div><div id="done" hidden></div></div><button id="next" class="next" hidden>下一题 →</button></article>
+<div aria-live="polite"><div id="answer" hidden><b id="verdict"></b><p id="reason"></p></div><div id="done" hidden></div></div><button id="next" class="next" hidden>下一题 →</button></section></article>
 <footer><small>只在浏览器内运行。刷新会清空进度。此页不调用模型、MCP 或真实网盘。</small><button id="reset">重新练习</button></footer></main>
 <script>
 const cases=[
@@ -32,11 +43,47 @@ const cases=[
 ];
 const $=id=>document.getElementById(id); let at=0, selected=Array(cases.length).fill(-1);
 const count=()=>selected.filter(v=>v!==-1).length;
+const records=new Map();let simulate=true;
+const steps=[
+ ['查询分享','核对文件','有完整证据'],
+ ['查询分享','核对删除记录','有完整证据'],
+ ['查询分享','没有匹配记录','证据有限'],
+ ['查询分享','等待文件查询','超时停止'],
+ ['遇到临时故障','重试一次','取得文件记录'],
+ ['检查归属','拒绝访问','停止查询']
+];
+function drawSimulation(){
+ const id=records.get(at),row=cases[at];
+ $('intro').hidden=!!id;$('report').hidden=!id;$('history').hidden=!records.size;
+ $('run').textContent=id?'再次运行 · 复用编号':'运行模拟诊断 →';
+ if(id){
+  $('status').textContent='模拟任务 '+id+'  /  '+['诊断完成','诊断完成','部分结果','部分结果','诊断完成','权限拒绝'][at];
+  $('status').className=[2,3,5].includes(at)?'warn':'';
+  $('trace').replaceChildren();
+  steps[at].forEach((step,i)=>{const part=document.createElement('span');part.textContent=(i+1)+' · '+step;$('trace').append(part)});
+  ['sName1','sEv1','sName2','sEv2'].forEach((key,i)=>$(key).textContent=row[2][i]);
+  $('summary').textContent=row[3][row[4]];$('takeaway').textContent=row[5];
+ }
+ $('log').replaceChildren();
+ for(const [n,code] of records){
+  const b=document.createElement('button');b.textContent=code+' · '+cases[n][0];b.setAttribute('aria-pressed',String(n===at));
+  b.onclick=()=>{show(n);$('ticket').focus()};$('log').append(b)
+ }
+}
+function mode(v){
+ simulate=v;$('quiz').hidden=v;$('simulation').hidden=!v;
+ for(const key of ['simMode','quizMode']){const active=v===(key==='simMode');$(key).className=active?'active':'';$(key).setAttribute('aria-pressed',String(active))}
+ show(at)
+}
+$('run').onclick=()=>{if(!records.has(at))records.set(at,'DEMO-0'+(records.size+1));show(at)};
+$('simMode').onclick=()=>mode(true);$('quizMode').onclick=()=>mode(false);
 function show(i){
  at=i;const [label,question,proof,options,answer,explain]=cases[i], picked=selected[i];
- $('progress').textContent='已完成 '+count()+' / '+cases.length;
- Array.from($('cases').children).forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));b.firstElementChild.textContent='0'+(j+1)+(selected[j]!==-1?' · 已答':'')});
+ $('progress').textContent=(simulate?'已演示 '+records.size:'已完成 '+count())+' / '+cases.length;
+ $('reset').textContent=simulate?'清空模拟记录':'重新练习';
+ Array.from($('cases').children).forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));b.firstElementChild.textContent='0'+(j+1)+(simulate?(records.has(j)?' · 已查':''):(selected[j]!==-1?' · 已答':''))});
  $('seq').textContent='CASE 0'+(i+1);$('ticket').textContent=question;
+ if(simulate){drawSimulation();return}
  ['name1','ev1','name2','ev2'].forEach((id,n)=>$(id).textContent=proof[n]);
  $('choices').replaceChildren();
  options.forEach((txt,j)=>{const b=document.createElement('button'),s=document.createElement('span');s.textContent='ABC'[j];b.append(s,document.createTextNode(txt));b.disabled=picked!==-1;
@@ -48,7 +95,7 @@ function show(i){
  $('done').textContent='已完成全部练习。首次答对 '+selected.filter((n,k)=>n===cases[k][4]).length+' / '+cases.length+' 题。';
  $('next').textContent=count()===cases.length?'再练一轮 →':'下一张未答工单 →'
 }
-function reset(){selected.fill(-1);show(0);$('ticket').focus()}
+function reset(){if(simulate)records.clear();else selected.fill(-1);show(0);$('ticket').focus()}
 cases.forEach((item,i)=>{const b=document.createElement('button');b.append(document.createElement('span'),document.createTextNode(item[0]));b.onclick=()=>show(i);$('cases').append(b)});
 $('next').onclick=()=>{if(count()===cases.length){reset();return}let j=at;do{j=(j+1)%cases.length}while(selected[j]!==-1);show(j);$('ticket').focus()};
 $('reset').onclick=reset;show(0);
